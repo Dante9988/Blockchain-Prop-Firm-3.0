@@ -1,7 +1,7 @@
 import { expect } from 'chai';
 import { artifacts, ethers, network } from 'hardhat';
 import TokenInterface from '../tools/abi/erc20.json';
-import { Token, EvaluationEngine, Token__factory, EvaluationEngine__factory } from '../typechain-types';
+import { Token, EvaluationEngine, Token__factory, EvaluationEngine__factory, AccountBalance, AccountBalance__factory } from '../typechain-types';
 import { BigNumber } from 'ethers';
 import { days } from '@nomicfoundation/hardhat-network-helpers/dist/src/helpers/time/duration';
 
@@ -25,6 +25,10 @@ describe('EvaluationEngine', () => {
   let owner: any;
   let token_factory: Token__factory;
   let token: Token;
+  let baseToken_factory: Token__factory;
+  let baseToken: Token;
+  let accountBalance_factory: AccountBalance__factory;
+  let accountBalance: AccountBalance;
   let evaluationEngine_factory: EvaluationEngine__factory;
   let evaluationEngine: EvaluationEngine;
 
@@ -32,8 +36,12 @@ describe('EvaluationEngine', () => {
     [owner] = await ethers.getSigners();
     token_factory = await ethers.getContractFactory('Token');
     token = await token_factory.connect(owner).deploy('USDC', 'USDC');
+    baseToken_factory = await ethers.getContractFactory('Token');
+    baseToken = await baseToken_factory.connect(owner).deploy('USDT', 'USDT');
+    accountBalance_factory = await ethers.getContractFactory('AccountBalance');
+    accountBalance = await accountBalance_factory.connect(owner).deploy();
     evaluationEngine_factory = await ethers.getContractFactory('EvaluationEngine');
-    evaluationEngine = await evaluationEngine_factory.connect(owner).deploy(token.address, tokens(10));
+    evaluationEngine = await evaluationEngine_factory.connect(owner).deploy(token.address, tokens(10), accountBalance.address, baseToken.address);
   });
 
   it('should start a challenge', async () => {
